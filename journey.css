@@ -37,3 +37,6 @@
 .case-art svg{filter:drop-shadow(0 2px 6px #0005)}
 @media(max-width:700px){.cinema-art{inset:0 -12% 37% -12%;mask-image:linear-gradient(0deg,transparent,#000 20%,#000 100%)}.plate{width:100%;right:0;top:46%;transform:translate3d(var(--camera-x,0),-50%,0) scale(var(--shot-zoom,1.08))}.stage:not(.model-view) .stage-shade{background:linear-gradient(0deg,#081416 8%,#081416f8 35%,#08141662 65%,#08141608 86%)}.view-mode{right:16px;top:57px;padding:5px 10px;min-height:30px;font-size:10px}.view-mode span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.plate{transform:translateY(-50%)!important;transition:none!important}.cinema-art{transition:none!important}.view-mode:hover{transform:none!important}}
+
+/* Fold the cinematic plate into the scene with a soft lens edge. */
+.plate{mask-image:linear-gradient(0deg,transparent 0%,#000 12%,#000 88%,transparent 100%)}

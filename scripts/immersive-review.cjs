@@ -3,14 +3,19 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 (async()=>{
  fs.mkdirSync('/tmp/immersive-review',{recursive:true});
+ assert.equal(fs.existsSync('immersive/index.html'),false);
+ assert.equal(fs.existsSync('app.js'),false);
+ assert.equal(fs.existsSync('styles.css'),false);
  const browser=await chromium.launch({headless:true});
  try{
   for(const [w,h,motion] of [[1280,900,'no-preference'],[768,900,'no-preference'],[390,844,'no-preference'],[320,640,'reduce']]){
    const page=await browser.newPage({viewport:{width:w,height:h},isMobile:w<600,hasTouch:w<600,reducedMotion:motion});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto('http://localhost:8000/immersive/',{waitUntil:'networkidle'});
+   await page.goto('http://localhost:8000/',{waitUntil:'networkidle'});
    await page.waitForTimeout(600);
    assert.equal(await page.title(),'Aakash — Signal / System');
+   assert.equal(await page.locator('a').filter({hasText:'Classic v2 portfolio'}).count(),0);
+   assert.equal(await page.locator('script[src="journey.js"]').count(),1);
    assert.equal(await page.locator('[data-jump="0"]').getAttribute('aria-pressed'),'true');
    const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(size.scroll<=size.width+1,JSON.stringify(size));
