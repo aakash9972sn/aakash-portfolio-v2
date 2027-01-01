@@ -3,7 +3,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const base = new URL('.', document.currentScript.src);
-  const asset = name => new URL('assets/film/'+name+'.webp',base).href;
+  const asset = name => new URL(name.startsWith('take')?'art/cinematic-board.webp':'art/studio-hall.webp',base).href;
   const tour = document.querySelector('.world-stage');
   if (tour) {
     const header = document.querySelector('.studio-topbar');
