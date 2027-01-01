@@ -1,0 +1,25 @@
+name: Immersive design review
+on:
+  push:
+    branches: [design/signal-atlas-immersive]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 > /tmp/portfolio-preview.log 2>&1 &
+      - run: node scripts/immersive-review.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: immersive-review-screenshots
+          path: /tmp/immersive-review/*.png
+          if-no-files-found: warn
