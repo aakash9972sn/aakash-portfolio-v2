@@ -23,14 +23,14 @@
   <link rel="stylesheet" href="../prism-motion.css?v=3">
   <link rel="stylesheet" href="../cinema.css?v=1">
   <script defer src="../cinema.js?v=1"></script>
-<link rel="stylesheet" href="../atlas-suite.css"><script defer src="../atlas-ui.js"></script></head>
+<link rel="stylesheet" href="../atlas-suite.css"><script defer src="../atlas-ui.js"></script><link rel="stylesheet" href="test-cockpit.css?v=1"><link rel="stylesheet" href="exam-cockpit.css?v=1"><script defer src="cockpit-motion.js?v=1"></script></head>
 <body data-prism="standard" class="atlas-suite atlas-tc studio-test"><nav class="atlas-dock" aria-label="Studio navigation"><a href="../index.html" class="atlas-dock-brand"><span class="atlas-mark">A</span> STUDIO / 28</a><div class="atlas-links"><a href="../index.html">Portfolio</a><a href="../index.html#projects">Projects</a><a href="../test-centre/">Test Centre</a><a href="../aangan/">English</a><a href="../figure-studio.html">Figure Studio</a></div><details class="atlas-menu"><summary>Explore <span aria-hidden="true">↗</span></summary><div class="atlas-menu-panel"><a href="../index.html">Portfolio</a><a href="../index.html#projects">Projects</a><a href="../test-centre/">Test Centre</a><a href="../aangan/">English</a><a href="../figure-studio.html">Figure Studio</a><a href="../rtl-lab/signed-adder-explorer.html">RTL Lab</a><a href="../perfect-guess/">Perfect Guess</a><a href="../blunder/">Blunder</a></div></details></nav>
 
   <header class="topbar">
     <div class="topbar-inner wrap">
       <a class="brand" href="#/">
         <span class="brand-mark" aria-hidden="true">TC</span>
-        <span>Test Centre</span>
+        <span>Test Centre <small class="tc-brand-sub">EXAM WORKSPACE</small></span>
       </a>
       <div class="top-links">
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Toggle light or dark theme">
@@ -38,8 +38,7 @@
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
         </button>
-        <a href="../index.html">Portfolio</a>
-
+        <a href="../index.html">Portfolio</a><a href="../aangan/" class="tc-english-link">English</a>
       </div>
     </div>
   </header>
@@ -49,6 +48,7 @@
     <div class="wrap home-shell">
       <div class="workspace-heading">
         <div><span class="workspace-eyebrow">EXAM WORKSPACE</span><h1 id="track-title">GATE EC</h1><p id="track-description">Electronics &amp; Communication Engineering</p></div>
+        <div class="cockpit-world" aria-hidden="true"><div class="cockpit-orbit orbit-one"></div><div class="cockpit-orbit orbit-two"></div><div class="cockpit-orbit orbit-three"></div><div class="cockpit-sheet back"></div><div class="cockpit-sheet middle"></div><div class="cockpit-sheet front"><div class="cockpit-paper-top"><span>TEST CENTRE</span><b>01</b></div><strong id="sample-title">GATE EC</strong><div class="sample-rule"></div><div id="sample-content"></div><div class="cockpit-paper-foot"><i></i><i></i><i></i><span>LEARN / APPLY / REVIEW</span></div></div></div>
         <button id="change-track" class="track-switch" type="button" aria-expanded="false" aria-controls="track-picker">Change exam <span aria-hidden="true">⌄</span></button>
       </div>
       <section id="track-picker" aria-label="Choose your exam" hidden>
@@ -69,35 +69,34 @@
         <button type="button" class="ws-tab" id="nav-pyp-btn" data-view="pyp" aria-pressed="false"><svg class="ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h7l2 3h7v13H4zM7 11h10m-10 4h7"/></svg><span>Past papers</span></button>
         <button type="button" class="ws-tab" data-view="ai" aria-pressed="false"><svg class="ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg><span>AI generator</span></button>
       </nav><div class="atlas-tc-main">
-      <section id="overview" aria-label="Overview">
+      <section id="overview" aria-label="Overview"><div class="cockpit-metrics"><div class="metric-title"><span>WORKSPACE STATUS</span><strong>Practice at a glance</strong></div><div id="home-stats"></div></div><section class="cockpit-launch" aria-labelledby="cockpit-title">
+ <div class="cockpit-launch-head"><div><span class="cockpit-kicker">YOUR CONTROL ROOM</span><h2 id="cockpit-title">Choose how to practise.</h2><p id="cockpit-description">Full mocks, focused drills or previous results.</p></div><a class="cockpit-history-action" href="#activity-history" id="cockpit-history">Attempt history <span aria-hidden="true">↗</span></a></div>
+ <div class="cockpit-modes">
+ <button type="button" class="cockpit-mode primary" id="cockpit-full" data-cockpit-mode="paper"><span class="cockpit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="8" y="5" width="16" height="22" rx="2"/><path d="M12 12h8m-8 5h8m-8 5h5"/></svg></span><span><strong>Full mock</strong><small id="cockpit-full-note">Timed past paper</small></span><b aria-hidden="true">↗</b></button>
+ <button type="button" class="cockpit-mode" id="cockpit-topic" data-cockpit-mode="topic"><span class="cockpit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2"/></svg></span><span><strong id="cockpit-topic-title">Topic drill</strong><small id="cockpit-topic-note">Untimed focused practice</small></span><b aria-hidden="true">↗</b></button>
+ <button type="button" class="cockpit-mode" id="cockpit-unit" data-cockpit-mode="unit"><span class="cockpit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="9" height="9" rx="1"/><rect x="18" y="5" width="9" height="9" rx="1"/><rect x="5" y="18" width="9" height="9" rx="1"/><rect x="18" y="18" width="9" height="9" rx="1"/></svg></span><span><strong>Unit practice</strong><small>Syllabus-based sets</small></span><b aria-hidden="true">↗</b></button>
+ </div>
+ </section>
         <div class="continue-area" id="continue-area">
           <div class="panel-heading"><h2>Continue practising</h2><span class="panel-kicker">Saved attempts</span></div>
           <div id="resume-banner" hidden></div><div id="gate-resume" hidden></div>
         </div>
         <div class="overview-grid">
-          <article class="study-feature">
+          <article class="study-feature legacy-feature" hidden>
             <div class="feature-copy">
               <h2 id="feature-heading">Previous-year<br><em>papers</em></h2>
               <p id="feature-description">Take a timed paper or practise by topic.</p>
               <button type="button" id="feature-action" class="btn-gold">Browse papers <span aria-hidden="true">→</span></button>
             </div>
-            <div class="paper-stack" aria-hidden="true">
-              <div class="sample-paper">
-                <div class="paper-tab"></div>
-                <strong id="sample-title">GATE EC</strong>
-                <div class="sample-rule"></div>
-                <div id="sample-content"></div>
-              </div>
-            </div>
           </article>
           <section class="quick-panel" aria-labelledby="quick-title">
             <div class="panel-heading"><h2 id="quick-title">Latest papers</h2><span class="panel-kicker">Quick start</span></div>
-            <div id="quick-list"></div>
+            <div id="quick-list"></div><a id="cockpit-latest" class="cockpit-latest" hidden>Open latest paper <span aria-hidden="true">↗</span></a>
           </section>
         </div>
         <section class="activity-panel" aria-labelledby="activity-title">
           <div class="activity-heading"><h2 id="activity-title">Your activity</h2><span id="activity-scope"></span></div>
-          <div id="home-stats"></div><p class="activity-caption">Counts reflect available tests and your saved attempts in this exam workspace.</p>
+          <p class="activity-caption">Review completed attempts, saved progress and previous performance.</p>
           <details id="activity-history"><summary>Attempt history <span class="history-hint">Review previous performance</span></summary><div id="daily-performance-history"></div></details>
         </section>
       </section>
@@ -118,8 +117,9 @@
             <div class="gate-pyp-filters">
               <label id="gate-group-field"><span id="gate-group-label">Topic</span><select id="gate-group"></select></label>
               <label>Year<select id="gate-year"><option value="">All years</option></select></label>
-              <div class="catalog-status"><p id="gate-summary" class="gate-pyp-summary" role="status" tabindex="-1"></p><button type="button" class="catalog-reset" id="gate-clear-filters">Clear filters</button></div>
+              <label>Sort sets<select id="gate-sort"><option value="default">Recommended</option><option value="newest">Newest exam</option><option value="shortest">Fewest questions</option><option value="longest">Most questions</option><option value="name">Name A–Z</option></select></label><div class="catalog-status"><p id="gate-summary" class="gate-pyp-summary" role="status" tabindex="-1"></p><button type="button" class="catalog-reset" id="gate-clear-filters">Clear filters</button></div>
             </div>
+            <div class="archive-layout-toolbar"><span class="archive-layout-caption">QUESTION LIBRARY</span><div role="group" aria-label="Library layout"><button type="button" id="gate-grid-view" aria-pressed="true" title="Show cards">▦ Cards</button><button type="button" id="gate-list-view" aria-pressed="false" title="Show compact list">☰ List</button></div></div>
             <ul id="gate-results" class="gate-card-grid" aria-label="Available tests"></ul>
             <template id="gate-card">
               <li class="card gate-card">
@@ -189,7 +189,7 @@
           <span><b id="runner-count"></b> questions</span>
           <span id="runner-marking"></span>
         </div>
-        <div class="runner-timer" id="runner-timer"><span id="timer-text">00:00</span></div>
+        <button type="button" data-open-calculator class="btn btn-ghost" aria-label="Open scientific calculator">Calculator</button><div class="runner-timer" id="runner-timer"><span id="timer-text">00:00</span></div>
       </div>
 
       <div class="runner-progress">
@@ -246,6 +246,7 @@
 
   <!-- ============================== MODAL ============================== -->
   <div id="modal" hidden></div>
+    <dialog id="gate-set-preview" class="gate-set-preview" aria-labelledby="gate-preview-title"><div class="gate-preview-heading"><div><span class="cockpit-kicker">BEFORE YOU START</span><h2 id="gate-preview-title"></h2></div><form method="dialog"><button aria-label="Close paper details">×</button></form></div><p id="gate-preview-intro"></p><div id="gate-preview-stats"></div><div id="gate-preview-topics"></div><div class="gate-preview-actions"><form method="dialog"><button>Back to library</button></form><a id="gate-preview-open" class="btn btn-primary">Open test</a></div></dialog>
 
   <!-- MathJax SVG renders LaTeX as textbook equations in questions and solutions. -->
   <script>
@@ -283,8 +284,8 @@
   <script src="attempt-history.js?v=1"></script>
   <script src="ai-coach.js?v=history1"></script>
   <script src="ai-generator.js?v=workspace1"></script>
-  <script type="module" src="gate-pyp.js?v=professional1"></script>
-  <script src="app.js?v=professional2"></script>
+  <script type="module" src="gate-pyp.js?v=cockpit2"></script>
+  <script src="app.js?v=cockpit1"></script><script src="practice-calculator.js?v=1"></script>
   <script src="../ai-assistant.js?v=studytools1" defer></script>
   <script src="../ai-tools.js?v=20261123-portable2" defer></script>
   <script defer src="../command-palette.js?v=studytools1"></script>

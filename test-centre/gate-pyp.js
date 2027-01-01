@@ -11,6 +11,24 @@ const pagination = archive.querySelector('#gate-pagination');
 const prev = archive.querySelector('#gate-prev');
 const next = archive.querySelector('#gate-next');
 const pageSize = 9;
+const sort=document.getElementById('gate-sort');
+const preview=document.getElementById('gate-set-preview');
+document.getElementById('gate-grid-view').onclick=()=>layout(false);
+document.getElementById('gate-list-view').onclick=()=>layout(true);
+function layout(compact){grid.classList.toggle('gate-list-view',compact);document.getElementById('gate-grid-view').setAttribute('aria-pressed',String(!compact));document.getElementById('gate-list-view').setAttribute('aria-pressed',String(compact));}
+function showSetPreview(set,link,action){
+ const questions=set.questions,meta=summarizeSet(set),counts=new Map();
+ for(const e of questions){let label=units.get(e.question.unit)||e.question.topic||'General';counts.set(label,(counts.get(label)||0)+1);}
+ document.getElementById('gate-preview-title').textContent=set.name;
+ document.getElementById('gate-preview-intro').textContent=(mode==='paper'?'Timed paper · timer starts only when you open a new attempt.':'Untimed study set · practise at your own pace.')+' Existing attempts resume or open in review.';
+ document.getElementById('gate-preview-stats').replaceChildren(...[['Questions',questions.length],['Types',meta.typesLabel||'Not listed'],['Time',mode==='paper'?'180 min':'Untimed']].map(([label,value])=>{let div=document.createElement('div');let b=document.createElement('b'),small=document.createElement('small');b.textContent=value;small.textContent=label;div.append(b,small);return div}));
+ const topics=document.getElementById('gate-preview-topics');topics.replaceChildren();const h=document.createElement('h3');h.textContent='Syllabus coverage · '+counts.size+' groups';topics.append(h);
+ for(const [index,[label,count]] of [...counts].sort((a,b)=>b[1]-a[1]).entries()){let row=document.createElement('div');row.className='gate-preview-topic';if(index>=12){row.hidden=true;row.dataset.extra='true';}let name=document.createElement('span');name.textContent=label;let bar=document.createElement('i');bar.style.width=100*count/questions.length+'%';let track=document.createElement('div');track.append(bar);let number=document.createElement('b');number.textContent=count;row.append(name,track,number);topics.append(row);}
+ if(counts.size>12){const more=document.createElement('button');more.type='button';more.className='gate-detail-btn';more.textContent='Show all '+counts.size+' groups';more.setAttribute('aria-expanded','false');more.onclick=()=>{const expanded=more.getAttribute('aria-expanded')==='true';topics.querySelectorAll('[data-extra]').forEach(row=>row.hidden=expanded);more.setAttribute('aria-expanded',String(!expanded));more.textContent=expanded?'Show all '+counts.size+' groups':'Show top 12';};topics.append(more);}
+ const a=document.getElementById('gate-preview-open');a.href=link.href;a.textContent=action;preview.showModal();
+}
+
+sort.addEventListener('change',()=>{page=0;renderPage()});
 const statusFilter = document.createElement('select');
 statusFilter.id = 'gate-status-filter';
 for (const [name,value] of [['All statuses',''],['Not started','unstarted'],['In progress','in-progress'],['Submitted / elapsed','submitted']]) statusFilter.add(new Option(name,value));
@@ -70,6 +88,9 @@ function updateOverview() {
   const list = document.getElementById('quick-list');
   list.replaceChildren(...all.slice(0, 3).map(row => overviewLink(row, false)));
   if (!all.length) list.textContent = 'No interactive papers are available yet.';
+  const latest=document.getElementById('cockpit-latest');latest.hidden=!all.length;
+  if(all.length){latest.href=testUrl(all[0].set,'paper','');latest.firstChild.textContent=all[0].state?.review?'Review latest paper ':all[0].state?'Resume latest paper ':'Open latest paper ';}else latest.removeAttribute('href');
+
   const stats = [[all.length, 'Available'],
     [all.filter(row => row.state && !row.state.review).length, 'In progress'],
     [all.filter(row => row.state?.review).length, 'Finished']];
@@ -134,6 +155,8 @@ function createCard(set) {
   const action = review ? 'Review result' : saved ? 'Resume test' : 'Start test';
   link.querySelector('[data-action]').textContent = action;
   link.setAttribute('aria-label', action + ' · ' + set.name);
+  const details=document.createElement('button');details.type='button';details.className='gate-detail-btn';details.textContent='Details';details.setAttribute('aria-label','Details · '+set.name);details.addEventListener('click',()=>showSetPreview(set,link,action));link.before(details);
+
   return card;
 }
 
@@ -146,6 +169,11 @@ function renderPage() {
     const state = inspectSavedAttempt(set,mode,year.value);
     return statusFilter.value === 'submitted' ? !!state?.review : statusFilter.value === 'in-progress' ? !!state && !state.review : !state;
   });
+  const maxYear=set=>Math.max(...set.questions.map(q=>q.paper.year));
+  if(sort.value==='newest')visible.sort((a,b)=>maxYear(b)-maxYear(a)||a.name.localeCompare(b.name));
+  else if(sort.value==='shortest')visible.sort((a,b)=>a.questions.length-b.questions.length||a.name.localeCompare(b.name));
+  else if(sort.value==='longest')visible.sort((a,b)=>b.questions.length-a.questions.length||a.name.localeCompare(b.name));
+  else if(sort.value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   const pages = Math.max(1, Math.ceil(visible.length / pageSize));
   page = Math.max(0, Math.min(page, pages - 1));
   const start = page * pageSize;
@@ -165,7 +193,7 @@ function renderPage() {
   const label = kinds[mode] + (count === 1 ? '' : 's');
   const years = new Set(visible.flatMap(set => set.questions.map(entry => entry.paper.year)));
   const range = pages > 1 ? ' · Showing ' + (start + 1) + '–' + (start + batch.length) : '';
-  clearFilters.disabled = !(search.value || statusFilter.value || year.value || (mode!=='paper' && group.value));
+  clearFilters.disabled = !(search.value || statusFilter.value || year.value || sort.value!=='default' || (mode!=='paper' && group.value));
   summary.textContent = count + ' ' + label + ' (' + visible.reduce((sum,set) => sum + set.questions.length,0) + ' questions)' + (years.size > 1 ? ' across ' + years.size + ' exam years' : '') + range;
   pagination.hidden = pages <= 1;
   prev.disabled = page === 0;
@@ -174,7 +202,7 @@ function renderPage() {
 }
 
 function resetFilters() {
-  search.value='';statusFilter.value='';year.value='';group.value='';
+  search.value='';statusFilter.value='';year.value='';group.value='';sort.value='default';
   selectMode();
 }
 
@@ -241,11 +269,11 @@ async function switchTrack(track, initial=false) {
   archive.querySelector('#gate-cs-note').hidden=!cs;
   modeButtons.forEach(b=>b.hidden=cs&&b.dataset.gateMode!=='paper');
   search.value = '';
-  statusFilter.value='';
+  statusFilter.value='';sort.value='default';
   year.replaceChildren(new Option('All years',''));
   sets=[];grid.replaceChildren();pagination.hidden=true;
   summary.textContent='Loading practice tests…';
-  clearFilters.disabled=true;
+  clearFilters.disabled=true;document.getElementById('cockpit-latest').hidden=true;
   try{
     const data=await (isEE()?loadEE():isCS()?loadCS():loadPapers());
     if(token!==loadToken)return;

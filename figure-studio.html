@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="prism-motion.css?v=3">
 <script src="prism-motion.js?v=3" defer></script>
 <script src="ai-config.js?v=20261123-portable1" defer></script>
-<script src="figure-studio.js?v=2" defer></script>
+<script src="figure-studio.js?v=kinetic-2" defer></script>
   <link rel="stylesheet" href="cinema.css?v=1">
   <script defer src="cinema.js?v=1"></script>
-<link rel="stylesheet" href="atlas-suite.css"><script defer src="atlas-ui.js"></script></head>
+<link rel="stylesheet" href="atlas-suite.css"><script defer src="atlas-ui.js"></script><link rel="stylesheet" href="kinetic-interiors.css"><script defer src="kinetic-interiors.js"></script><link rel="stylesheet" href="figure-kinetic.css?v=1"></head>
 <body class="atlas-suite atlas-figure figure-studio" data-prism="standard"><nav class="atlas-dock" aria-label="Studio navigation"><a href="index.html" class="atlas-dock-brand"><span class="atlas-mark">A</span> STUDIO / 28</a><div class="atlas-links"><a href="index.html">Portfolio</a><a href="index.html#projects">Projects</a><a href="test-centre/">Test Centre</a><a href="aangan/">English</a><a href="figure-studio.html">Figure Studio</a></div><details class="atlas-menu"><summary>Explore <span aria-hidden="true">↗</span></summary><div class="atlas-menu-panel"><a href="index.html">Portfolio</a><a href="index.html#projects">Projects</a><a href="test-centre/">Test Centre</a><a href="aangan/">English</a><a href="figure-studio.html">Figure Studio</a><a href="rtl-lab/signed-adder-explorer.html">RTL Lab</a><a href="perfect-guess/">Perfect Guess</a><a href="blunder/">Blunder</a></div></details></nav>
 <a class="skip-link" href="#main-content">Skip to studio</a>
 <header class="lab-header">
@@ -46,7 +46,7 @@
       </div>
       <div class="field local-fields"><div class="field-heading"><strong>Offline block labels</strong><span class="field-tag">Local only</span></div>
         <div class="block-labels"><label>Input<input id="block-label-1" value="Input" maxlength="26"></label><label>Processing<input id="block-label-2" value="Processing" maxlength="26"></label><label>Output<input id="block-label-3" value="Output" maxlength="26"></label></div>
-        <small>Editable labels and illustrative arrows; not a circuit schematic.</small>
+        <div class="figure-local-options"><label>Diagram title<input id="figure-title-input" maxlength="60" value="Illustrative block diagram"></label><label>Layout<select id="figure-layout"><option value="horizontal">Horizontal flow</option><option value="vertical">Vertical flow</option></select></label><label>Style<select id="figure-style"><option value="light">Engineering light</option><option value="dark">Dark presentation</option><option value="print">Print / monochrome</option></select></label></div><small>Editable labels and illustrative arrows; not a circuit schematic.</small>
       </div>
       <div class="studio-actions">
         <button type="button" id="figure-template"><span>Build offline template</span><small>No upload · free local export</small></button>
@@ -55,8 +55,8 @@
       <p class="studio-notice" id="figure-status" role="status" aria-live="polite">Ready. Create a local template, or provide a descriptive prompt for Gemini.</p>
     </form>
     <section class="studio-panel preview" aria-label="Generated figure preview">
-      <div class="preview-head"><div class="panel-heading"><span class="step">02</span><div><h2>Preview &amp; export</h2><p>Review the output before downloading.</p></div></div><button type="button" id="figure-download" disabled>↓ Download PNG</button></div>
-      <div id="figure-preview" class="preview-stage" aria-busy="false">
+      <div class="preview-head"><div class="panel-heading"><span class="step">02</span><div><h2>Preview &amp; export</h2><p>Review the output before downloading.</p></div></div><div class="figure-exports"><button type="button" id="figure-download" disabled>↓ PNG</button><button type="button" id="figure-svg" disabled>↓ SVG</button></div></div>
+      <div class="figure-zoom"><button type="button" id="figure-fit" disabled>Fit preview</button><label>Zoom <input id="figure-zoom" type="range" min="50" max="200" step="25" value="100" disabled><output id="figure-zoom-label">100%</output></label></div><div id="figure-preview" class="preview-stage" aria-busy="false">
         <div class="empty-preview"><div class="draft-diagram" aria-hidden="true"><i></i><b>→</b><i></i><b>→</b><i></i></div><strong>Your figure will appear here</strong><p>Build a quick block diagram or generate an illustration to inspect and export it.</p></div>
       </div>
       <div class="preview-meta"><span id="figure-kind" class="field-tag">Awaiting output</span><p id="figure-caption">No figure created yet.</p></div>

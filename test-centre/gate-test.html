@@ -19,19 +19,20 @@
   <link rel="stylesheet" href="../prism-motion.css?v=3">
   <link rel="stylesheet" href="../cinema.css?v=1">
   <script defer src="../cinema.js?v=1"></script>
-<link rel="stylesheet" href="../atlas-suite.css"><script defer src="../atlas-ui.js"></script></head>
+<link rel="stylesheet" href="../atlas-suite.css"><link rel="stylesheet" href="exam-cockpit.css?v=1"><script defer src="../atlas-ui.js"></script></head>
 <body data-prism="gentle" class="atlas-suite atlas-exam tc-exam-runner">
   <main class="runner gt-main">
     <header class="runner-head">
       <a class="btn btn-ghost" id="back-to-tests" href="./#/gate-papers">← GATE tests</a>
       <div class="runner-title"><span class="runner-kicker">GATE PRACTICE SESSION</span><h1 id="title">GATE EC practice test</h1></div>
-      <div class="header-actions"><button type="button" data-theme-toggle class="btn btn-ghost"><span data-theme-label>Dark</span></button></div>
+      <div class="header-actions"><button type="button" data-open-calculator class="btn btn-ghost" aria-label="Open scientific calculator">Calculator</button><button type="button" data-theme-toggle class="btn btn-ghost"><span data-theme-label>Dark</span></button></div>
       <span class="runner-timer" id="timer"></span>
     </header>
     <p class="runner-note" id="status" role="status">Loading questions…</p>
+    <section id="exam-progress-panel" class="exam-progress-panel" aria-label="Question status" hidden><div class="exam-status-top"><span><b id="exam-count-answered">0</b> Answered</span><span><b id="exam-count-marked">0</b> Marked</span><span><b id="exam-count-remaining">0</b> Remaining</span><span class="exam-status-label" id="exam-percent">0%</span></div><div class="exam-status-track" aria-hidden="true"><div id="exam-progress-fill"></div></div><div class="exam-status-actions"><button type="button" id="exam-next-unanswered">Next unanswered</button><button type="button" id="exam-next-marked">Next marked</button><button type="button" id="exam-shortcuts">Keyboard shortcuts</button></div></section>
     <button type="button" class="btn btn-primary" id="resume-attempt" hidden>Reopen saved attempt</button>
     <section id="result" class="q-pane" aria-label="Test results" hidden>
-      <span class="runner-kicker">REVIEW MODE</span><h2>Attempt summary</h2><p id="score"></p><p id="marks"></p><p id="breakdown"></p>
+      <div class="result-hero"><div><span class="runner-kicker">ATTEMPT COMPLETE / REVIEW MODE</span><h2>Attempt summary</h2><p id="score"></p><p id="marks"></p><p id="breakdown"></p></div><div class="result-mark-badge"><span>Practice marks</span><strong id="result-score-number">—</strong><small id="result-max-number"></small></div></div><div class="result-segments" id="result-segments" aria-label="Question outcome distribution"></div><div class="result-kpis" id="result-kpis" aria-label="Review by question outcome"></div>
       <button class="btn btn-primary" type="button" id="retake">Start a new attempt</button>
     </section>
     <div class="runner-body" id="workbench" hidden>
@@ -55,7 +56,7 @@
       </article>
       <dialog class="palette" id="palette-panel" aria-labelledby="palette-title">
         <div class="palette-head"><h2 id="palette-title">Question palette</h2><button id="palette-close" type="button" aria-label="Close palette">×</button></div>
-        <div class="palette-legend"><span><i class="lg-answered"></i>Answered</span><span><i class="lg-marked"></i>Marked</span><span><i class="lg-unseen"></i>Unanswered</span></div>
+        <div class="palette-legend"><span><i class="lg-answered"></i>Answered</span><span><i class="lg-marked"></i>Marked</span><span><i class="lg-unseen"></i>Unanswered</span><span><i class="lg-answered-marked"></i>Answered + marked</span></div><div class="palette-filters" role="group" aria-label="Filter question palette"><button type="button" data-palette-filter="all" aria-pressed="true">All</button><button type="button" data-palette-filter="unanswered" aria-pressed="false">Unanswered</button><button type="button" data-palette-filter="marked" aria-pressed="false">Marked</button><button type="button" data-palette-filter="answered" aria-pressed="false">Answered</button></div><p id="palette-empty" hidden>No questions match this filter.</p>
         <div class="palette-grid" id="palette" aria-label="Questions"></div>
         <div class="palette-footer">
           <p class="palette-summary" id="progress"></p>
@@ -64,7 +65,7 @@
       </dialog>
       <button type="button" class="palette-fab" id="palette-open" aria-controls="palette-panel" aria-expanded="false">Question palette</button>
     </div>
-    <dialog class="gt-dialog" id="confirm" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div class="modal-actions"><button class="btn btn-ghost" value="cancel" autofocus>Cancel</button><button class="btn btn-primary" value="yes" id="confirm-yes">Confirm</button></div></form></dialog>
+    <dialog class="gt-dialog" id="exam-help" aria-labelledby="exam-help-title"><h2 id="exam-help-title">Keyboard shortcuts</h2><p>Alt + ← / →: previous / next question. Alt + M: mark for review. Alt + U: next unanswered. Alt + C: calculator. These shortcuts never submit a test or select an answer.</p><form method="dialog"><button class="btn btn-primary" autofocus>Close</button></form></dialog><dialog class="gt-dialog" id="confirm" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div class="modal-actions"><button class="btn btn-ghost" value="cancel" autofocus>Cancel</button><button class="btn btn-primary" value="yes" id="confirm-yes">Confirm</button></div></form></dialog>
     <dialog class="gt-dialog" id="image-viewer" aria-labelledby="image-title">
       <div class="gt-image-head"><h2 id="image-title">Question image</h2><button class="btn btn-ghost" id="image-fit" type="button">Fit to width</button><form method="dialog"><button class="btn btn-primary" autofocus>Close</button></form></div>
       <div id="image-scroll" tabindex="0" aria-label="Enlarged image"></div>
@@ -91,6 +92,6 @@
   <script src="math-render.js?v=20261124-math5"></script>
   <script src="syllabus-data.js"></script>
   <script src="test-core.js"></script>
-  <script type="module" src="gate-test.js?v=attempt2"></script>
+  <script src="practice-calculator.js?v=1"></script><script type="module" src="gate-test.js?v=cockpit1"></script>
 </body>
 </html>

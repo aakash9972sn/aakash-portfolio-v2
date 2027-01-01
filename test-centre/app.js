@@ -128,6 +128,7 @@
 
   function setScreen(name) {
     closePalette(false);
+    window.PracticeCalculator?.close();
     if (name !== 'result') document.querySelector('aakash-assistant')?.removeAttribute('data-review-active');
     ['home', 'test', 'result'].forEach((s) => {
       const el = $('#screen-' + s);
@@ -225,6 +226,15 @@
       }
     }
     $('#quick-title').textContent = gate ? 'Latest papers' : 'Practice by subject';
+    const cockpitFull=$('#cockpit-full'), cockpitUnit=$('#cockpit-unit'), cockpitTopic=$('#cockpit-topic');
+    cockpitFull.querySelector('strong').textContent=neet?'Subject tests':gate?'Full mock':'Previous papers';
+    $('#cockpit-full-note').textContent=gate?'Timed past paper':neet?'Timed tests by subject':'CUET PG and CUCET';
+    $('#cockpit-topic-title').textContent=filterExam==='gate'?'Topic drill':'Practice library';
+    $('#cockpit-topic-note').textContent=filterExam==='gate'?'Untimed focused practice':'Browse available tests';
+    cockpitUnit.hidden=filterExam!=='gate';cockpitTopic.hidden=isPaperOnly(filterExam);
+    $('#cockpit-latest').hidden=!gate;
+    if(!gate)$('#cockpit-latest').removeAttribute('href');
+
     if (!gate) {
       const available = activeTrackTests();
       const subjects = subjectsForFilter().map(subject => ({
@@ -956,6 +966,7 @@
     $('#tests-catalog').hidden = !((!paperOnly && tests) || (!gate && past && !noPapers));
     $('#catalog-heading').textContent = past ? 'Previous-year papers' : 'Practice tests';
     if (!$('#tests-catalog').hidden) renderCards();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const visible=workspaceView==='all'?$('#overview'):!$('#gate-pyp').hidden?$('#gate-pyp'):!$('#tests-catalog').hidden?$('#tests-catalog'):!$('#ai-generator').hidden?$('#ai-generator'):null;if(visible?.animate)visible.animate([{opacity:.65,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'ease-out'});}
   }
 
   /* ------------------------------------------------------------------- wire */
@@ -964,6 +975,19 @@
     $('#track-picker').addEventListener('keydown', e => {
       if (e.key === 'Escape') setPicker(false);
     });
+    $$('[data-cockpit-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+      const m=btn.dataset.cockpitMode;
+      if(filterExam==='gate'||isPaperOnly(filterExam)){
+        openWorkspaceView('pyp');
+        const b=$('[data-gate-mode="'+(isPaperOnly(filterExam)?'paper':m)+'"]');
+        if(b&&!b.hidden)b.click();
+        $('#gate-pyp-title').setAttribute('tabindex','-1');$('#gate-pyp-title').focus();
+      }else{
+        openWorkspaceView(m==='paper'&&filterExam!=='neet'?'pyp':'tests');
+        const h=$('#catalog-heading');if(!$('#tests-catalog').hidden)h.focus();
+      }
+    }));
+    $('#cockpit-history').addEventListener('click',e=>{e.preventDefault();const details=$('#activity-history');details.open=true;details.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});details.querySelector('summary')?.focus({preventScroll:true});});
     $('#feature-action').addEventListener('click', () => {
       openWorkspaceView(filterExam === 'neet' ? 'tests' : 'pyp');
       $('.ws-tab.is-active').focus();

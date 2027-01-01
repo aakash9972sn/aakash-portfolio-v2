@@ -32,6 +32,7 @@ function blockAttempt(message) {
   if ($('image-viewer').open) $('image-viewer').close();
   if ($('palette-panel').open) $('palette-panel').close();
   $('workbench').hidden = $('result').hidden = true;
+  $('exam-progress-panel').hidden=true;window.PracticeCalculator?.close();
   $('timer').textContent = '';
   $('status').textContent = message;
   $('resume-attempt').hidden = false;
@@ -280,8 +281,46 @@ function paintCell(button, entry, index) {
   button.setAttribute('aria-label', 'Question ' + (index + 1) + (answered ? ', answered' : ', unanswered') + (marked ? ', marked for review' : ''));
 }
 
+let paletteFilter = 'all';
+const paletteFilterBar=document.querySelector('.palette-filters');
+function matchPalette(entry){const answered=valid(entry),marked=!!attempt.flags[responseId(entry)];return paletteFilter==='all'||(paletteFilter==='answered'?answered:paletteFilter==='marked'?marked:!answered);}
+function syncPracticePalette(){
+ if(!attempt||!set)return;
+ paletteFilterBar.hidden=attempt.finished;
+ if(attempt.finished){$('palette-empty').hidden=true;return;}
+ let n=0;for(const [i,cell] of [...$('palette').children].entries()){const on=matchPalette(set.questions[i]);cell.hidden=!on;if(on)n++;}
+ $('palette-empty').hidden=n>0;
+}
+function nextMatching(predicate){
+ if(!attempt||attempt.finished||!ownsCurrentAttempt())return;
+ const total=set.questions.length;
+ for(let offset=1;offset<=total;offset++){const i=(attempt.current+offset)%total;if(predicate(set.questions[i])){if($('palette-panel').matches(':modal'))$('palette-panel').close();jump(i);return;}}
+}
+$('exam-next-unanswered').onclick=()=>nextMatching(e=>!valid(e));
+$('exam-next-marked').onclick=()=>nextMatching(e=>!!attempt.flags[responseId(e)]);
+$('exam-shortcuts').onclick=()=>$('exam-help').showModal();
+paletteFilterBar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{paletteFilter=b.dataset.paletteFilter;paletteFilterBar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncPracticePalette();revealCurrentCell()}));
+window.addEventListener('keydown',e=>{
+ if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||!attempt||$('workbench').hidden||document.querySelector('dialog:modal')||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
+ const key=e.key.toLowerCase();
+ if(!['arrowleft','arrowright','m','u','c'].includes(key))return;e.preventDefault();
+ if(key==='arrowleft'||key==='arrowright'){const i=adjacentReview(key==='arrowleft'?-1:1);if(i>=0)jump(i);}
+ else if(key==='m'&&!attempt.finished)$('flag').click();
+ else if(key==='u'&&!attempt.finished)$('exam-next-unanswered').click();
+ else if(key==='c')document.querySelector('[data-open-calculator]').click();
+});
 function updateProgress() {
   const count = set.questions.filter(valid).length;
+  const marked=set.questions.filter(e=>!!attempt.flags[responseId(e)]).length,remaining=set.questions.length-count;
+  const pct=Math.round(100*count/set.questions.length);
+  $('exam-progress-panel').hidden=false;
+  $('exam-count-answered').textContent=count;
+  $('exam-count-marked').textContent=marked;
+  $('exam-count-remaining').textContent=remaining;
+  $('exam-percent').textContent=pct+'% answered';
+  $('exam-progress-fill').style.width=pct+'%';
+  $('exam-next-unanswered').disabled=attempt.finished||remaining===0;
+  $('exam-next-marked').disabled=attempt.finished||marked===0;
   $('progress').textContent = count + ' of ' + set.questions.length + ' answered';
   const entry = set.questions[attempt.current];
   const button = $('palette').children[attempt.current];
@@ -289,6 +328,8 @@ function updateProgress() {
   paintCell(button, entry, attempt.current);
   $('flag').classList.toggle('is-on', flag);
   $('flag').setAttribute('aria-pressed', String(flag));
+  $('flag').textContent=flag?'Remove review mark':'Mark for review';
+  syncPracticePalette();
 }
 function record(entry, value) {
   if (attempt.finished || !ownsCurrentAttempt()) return;
@@ -502,6 +543,7 @@ function showQuestion(focus = false) {
     (entry.question.answers.length || entry.question.marksToAll ? ' · Key: ' + keyLabel(entry.question) : '') : '';
   updateProgress();
   syncReviewPalette();
+  syncPracticePalette();
   revealCurrentCell();
   if (focus) $('position').focus();
 }
@@ -513,6 +555,8 @@ function jump(i) {
 }
 function finish() {
   if (!snapshot && !ownsCurrentAttempt()) return;
+  window.PracticeCalculator?.close();
+  if($('exam-help').open)$('exam-help').close();
   if ($('image-viewer').open) $('image-viewer').close();
   if ($('palette-panel').matches(':modal')) $('palette-panel').close();
   if ($('confirm').open) $('confirm').close('cancel');
@@ -546,6 +590,12 @@ function finish() {
     ' skipped with keys · ' + counts.ungraded + ' ungraded' + (counts.linked ? ' · ' + counts.linked + ' dependent on a preceding answer' : '');
   const stats = {};
   renderReviewTools(counts, stats);
+  $('result-score-number').textContent=String(score);
+  $('result-max-number').textContent='out of '+maximum;
+  const types=[['correct','Correct',counts.correct],['incorrect','Incorrect',counts.incorrect],['skipped','Skipped',counts.skipped],['ungraded','Excluded / linked',counts.ungraded+counts.linked]];
+  $('result-segments').replaceChildren(...types.filter(t=>t[2]>0).map(([kind,label,n])=>{const el=document.createElement('span');el.className='result-segment '+kind;el.style.flex=String(n);el.title=label+': '+n;return el;}));
+  $('result-segments').setAttribute('aria-label',types.map(t=>t[1]+': '+t[2]).join(', '));
+  $('result-kpis').replaceChildren(...types.map(([kind,label,n])=>{const b=document.createElement('button');b.type='button';b.className='result-kpi '+kind;b.disabled=n===0;b.setAttribute('aria-label','Review '+label+' ('+n+')');const count=document.createElement('strong'),note=document.createElement('span');count.textContent=String(n);note.textContent=label;b.append(count,note);b.onclick=()=>{const select=document.querySelector('#gate-review-tools select');select.value=kind;select.dispatchEvent(new Event('change'));$('workbench').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};return b;}));
   $('retake').hidden = Boolean(snapshot);
   $('status').textContent = 'Submitted · Review questions or filter mistakes and skipped questions.';
   if (!snapshot) recordResult(counts, stats, score, maximum);
@@ -600,6 +650,7 @@ function recordResult(counts, stats, score, maximum) {
 }
 function tick() {
   const seconds = window.TestCentreCore.remaining(attempt.deadline);
+  $('timer').style.setProperty('--time-left',String(Math.min(1,seconds/(180*60))));
   if (seconds === 0) { finish(); return; }
   if (seconds <= 300 && !$('timer').classList.contains('low-time')) {
     $('timer').classList.add('low-time');
@@ -612,7 +663,8 @@ function start() {
   clearInterval(clock);
   $('timer').classList.remove('low-time');
   $('result').hidden = true;
-  reviewFilter = 'all';
+  reviewFilter = 'all';paletteFilter='all';
+  paletteFilterBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paletteFilter==='all')));
   $('gate-review-tools')?.remove();
   $('palette').replaceChildren();
   set.questions.forEach((entry, i) => {
