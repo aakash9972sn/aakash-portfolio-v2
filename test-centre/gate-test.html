@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head><script src="../atlas-assets.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GATE EC practice test · Test Centre</title>
+  <link rel="icon" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="../theme-sync.js?v=20261121-t1"></script>
+  <link rel="stylesheet" href="styles.css?v=gate-reader1">
+  <link rel="stylesheet" href="gate-test.css?v=ink2">
+  <link rel="stylesheet" href="professional.css?v=2">
+  <script src="../ai-config.js"></script>
+  <script src="hosted-ai.js"></script>
+  <script defer src="../firebase-account.js"></script>
+  <script src="../prism-motion.js?v=3" defer></script>
+  <link rel="stylesheet" href="../prism-motion.css?v=3">
+  <link rel="stylesheet" href="../cinema.css?v=1">
+  <script defer src="../cinema.js?v=1"></script>
+<link rel="stylesheet" href="../atlas-suite.css"><link rel="stylesheet" href="exam-cockpit.css?v=1"><script defer src="../atlas-ui.js"></script></head>
+<body data-prism="gentle" class="atlas-suite atlas-exam tc-exam-runner">
+  <main class="runner gt-main">
+    <header class="runner-head">
+      <a class="btn btn-ghost" id="back-to-tests" href="./#/gate-papers">← GATE tests</a>
+      <div class="runner-title"><span class="runner-kicker">GATE PRACTICE SESSION</span><h1 id="title">GATE EC practice test</h1></div>
+      <div class="header-actions"><button type="button" data-open-calculator class="btn btn-ghost" aria-label="Open scientific calculator">Calculator</button><button type="button" data-theme-toggle class="btn btn-ghost"><span data-theme-label>Dark</span></button></div>
+      <span class="runner-timer" id="timer"></span>
+    </header>
+    <p class="runner-note" id="status" role="status">Loading questions…</p>
+    <section id="exam-progress-panel" class="exam-progress-panel" aria-label="Question status" hidden><div class="exam-status-top"><span><b id="exam-count-answered">0</b> Answered</span><span><b id="exam-count-marked">0</b> Marked</span><span><b id="exam-count-remaining">0</b> Remaining</span><span class="exam-status-label" id="exam-percent">0%</span></div><div class="exam-status-track" aria-hidden="true"><div id="exam-progress-fill"></div></div><div class="exam-status-actions"><button type="button" id="exam-next-unanswered">Next unanswered</button><button type="button" id="exam-next-marked">Next marked</button><button type="button" id="exam-shortcuts">Keyboard shortcuts</button></div></section>
+    <button type="button" class="btn btn-primary" id="resume-attempt" hidden>Reopen saved attempt</button>
+    <section id="result" class="q-pane" aria-label="Test results" hidden>
+      <div class="result-hero"><div><span class="runner-kicker">ATTEMPT COMPLETE / REVIEW MODE</span><h2>Attempt summary</h2><p id="score"></p><p id="marks"></p><p id="breakdown"></p></div><div class="result-mark-badge"><span>Practice marks</span><strong id="result-score-number">—</strong><small id="result-max-number"></small></div></div><div class="result-segments" id="result-segments" aria-label="Question outcome distribution"></div><div class="result-kpis" id="result-kpis" aria-label="Review by question outcome"></div>
+      <button class="btn btn-primary" type="button" id="retake">Start a new attempt</button>
+    </section>
+    <div class="runner-body" id="workbench" hidden>
+      <article class="q-pane gt-question">
+        <h2 id="position" tabindex="-1"></h2>
+        <p id="source"></p>
+        <div id="question-content">
+          <div id="prompt"></div>
+          <fieldset id="answers"><legend>Your answer</legend><div class="options" id="controls"></div></fieldset>
+        </div>
+        <p id="marking"></p>
+        <div class="q-actions">
+          <button id="digitize" type="button" hidden>Transcribe with AI</button>
+          <button id="published-text" type="button" hidden>Use published text</button>
+          <button id="explain" type="button" hidden>Explain with AI</button>
+        </div>
+        <p id="ai-note" role="status"></p>
+        <p id="feedback" aria-live="polite"></p>
+        <div class="q-actions"><button id="clear" type="button">Clear response</button><button id="flag" type="button" aria-pressed="false">Mark for review</button></div>
+        <div class="q-nav-row"><button type="button" id="prev">← Previous</button><button type="button" class="q-next" id="next">Save &amp; Next</button></div>
+      </article>
+      <dialog class="palette" id="palette-panel" aria-labelledby="palette-title">
+        <div class="palette-head"><h2 id="palette-title">Question palette</h2><button id="palette-close" type="button" aria-label="Close palette">×</button></div>
+        <div class="palette-legend"><span><i class="lg-answered"></i>Answered</span><span><i class="lg-marked"></i>Marked</span><span><i class="lg-unseen"></i>Unanswered</span><span><i class="lg-answered-marked"></i>Answered + marked</span></div><div class="palette-filters" role="group" aria-label="Filter question palette"><button type="button" data-palette-filter="all" aria-pressed="true">All</button><button type="button" data-palette-filter="unanswered" aria-pressed="false">Unanswered</button><button type="button" data-palette-filter="marked" aria-pressed="false">Marked</button><button type="button" data-palette-filter="answered" aria-pressed="false">Answered</button></div><p id="palette-empty" hidden>No questions match this filter.</p>
+        <div class="palette-grid" id="palette" aria-label="Questions"></div>
+        <div class="palette-footer">
+          <p class="palette-summary" id="progress"></p>
+          <button class="palette-submit" id="submit" type="button">Submit test</button>
+        </div>
+      </dialog>
+      <button type="button" class="palette-fab" id="palette-open" aria-controls="palette-panel" aria-expanded="false">Question palette</button>
+    </div>
+    <dialog class="gt-dialog" id="exam-help" aria-labelledby="exam-help-title"><h2 id="exam-help-title">Keyboard shortcuts</h2><p>Alt + ← / →: previous / next question. Alt + M: mark for review. Alt + U: next unanswered. Alt + C: calculator. These shortcuts never submit a test or select an answer.</p><form method="dialog"><button class="btn btn-primary" autofocus>Close</button></form></dialog><dialog class="gt-dialog" id="confirm" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div class="modal-actions"><button class="btn btn-ghost" value="cancel" autofocus>Cancel</button><button class="btn btn-primary" value="yes" id="confirm-yes">Confirm</button></div></form></dialog>
+    <dialog class="gt-dialog" id="image-viewer" aria-labelledby="image-title">
+      <div class="gt-image-head"><h2 id="image-title">Question image</h2><button class="btn btn-ghost" id="image-fit" type="button">Fit to width</button><form method="dialog"><button class="btn btn-primary" autofocus>Close</button></form></div>
+      <div id="image-scroll" tabindex="0" aria-label="Enlarged image"></div>
+    </dialog>
+  </main>
+  <!-- MathJax SVG renders LaTeX as textbook equations in questions and solutions. -->
+  <script>
+    window.MathJax = {
+      loader: { load: ['ui/safe'] },
+      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]'], ['$$', '$$']], processEscapes: true },
+      svg: { fontCache: 'local' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+      startup: {
+        ready: function () {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(function () {
+            window.dispatchEvent(new Event('testcentre:math-ready'));
+          });
+        }
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+  <script src="math-render.js?v=20261124-math5"></script>
+  <script src="syllabus-data.js"></script>
+  <script src="test-core.js"></script>
+  <script src="practice-calculator.js?v=1"></script><script type="module" src="gate-test.js?v=cockpit1"></script>
+</body>
+</html>

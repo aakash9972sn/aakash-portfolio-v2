@@ -1,0 +1,101 @@
+.gate-pyp {
+  --gate-scroll-offset: 80px;
+  scroll-margin-top: var(--gate-scroll-offset);
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.gate-pyp-header, .gate-pyp-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gate-pyp-header h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.65rem); }
+.gate-pyp-header a, .gate-pyp details a { color: var(--text); text-underline-offset: .18em; }
+.gate-pyp .tc-view-pills { flex-wrap: wrap; margin-bottom: 16px; }
+.gate-pyp .ws-pill { min-height: 40px; }
+.gate-pyp-filters { justify-content: flex-start; }
+.gate-pyp-filters label { display: grid; gap: 4px; min-width: 0; font-size: .82rem; }
+.gate-pyp-filters label[hidden] { display: none; }
+.gate-pyp-filters select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+
+.gate-pyp-summary, .gate-pyp details { color: var(--muted); font-size: .85rem; }
+.gate-pyp-summary { margin: 0 0 0 auto; scroll-margin-top: var(--gate-scroll-offset); }
+.gate-card-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+.gate-card { min-width: 0; padding: 16px; }
+.gate-card .card-title { overflow-wrap: anywhere; }
+.gate-card .card-meta { flex-wrap: wrap; gap: 8px 18px; margin-top: auto; }
+.gate-card .card-foot { flex-wrap: wrap; margin-top: 0; }
+.gate-card .card-cta { min-height: 44px; justify-content: center; }
+.gate-pagination:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.gate-pagination span { color: var(--muted); font-size: .82rem; }
+.gate-pagination button {
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 8px 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.gate-pagination button:disabled { opacity: .45; cursor: default; }
+.gate-pagination button:enabled:hover { background: var(--surface-2); }
+.gate-pyp details { margin-top: 16px; }
+.gate-pyp summary { cursor: pointer; }
+
+@media (max-width: 600px) {
+  .gate-pyp { --gate-scroll-offset: 132px; }
+  .gate-pyp-summary { margin-left: 0; }
+  .gate-pyp-filters label, .gate-pyp-filters select { width: 100%; }
+}
+
+/* Archive readability and responsive refinements from the reviewed design. */
+.gate-pyp-filters { align-items: end; }
+.gate-pyp-filters label { font-weight: 600; color: var(--muted); }
+.gate-pyp-filters select { max-width: min(320px, 100%); font-size: .86rem; }
+.gate-card-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.gate-card .card-meta { gap: 8px 16px; }
+.gate-card .card-foot { gap: 8px; }
+.gate-card-sub { margin: -4px 0 8px; font-family: var(--mono); font-size: .72rem; color: var(--muted); line-height: 1.45; }
+.gate-pagination span { font-variant-numeric: tabular-nums; }
+.gate-pagination button { font-weight: 600; }
+.gate-pyp details { padding-top: 12px; border-top: 1px solid var(--line); }
+.gate-pyp summary { font-weight: 700; color: var(--text); }
+.gate-empty-state { grid-column: 1 / -1; padding: 24px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--surface-2); font-size: .88rem; }
+@media (max-width: 600px) { .gate-pyp-filters select { max-width: none; } }
+
+.gate-pyp-filters input[type="search"] { min-height: 40px; min-width: 0; max-width: 100%; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-2); color: var(--text); font: inherit; }
+@media (max-width: 600px) { .gate-pyp-filters input[type="search"] { width: 100%; } }
