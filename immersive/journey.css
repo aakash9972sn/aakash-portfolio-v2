@@ -7,3 +7,14 @@
 @media(max-width:360px){.mast{padding:0 9px;gap:7px}nav{gap:7px;font-size:10px}.brand{font-size:13px}.brandmark{width:25px;height:25px}.navcta{font-size:10px;padding:6px}.chapter-copy{bottom:119px;left:15px;right:15px}.chapter-copy h1{font-size:40px}.hero-actions .action{font-size:11px;padding:8px 10px}.chapter-list button{font-size:10px}.chapter-list button span{font-size:8px}.stage-caption{max-width:112px}}
 @media(max-height:680px) and (max-width:700px){.chapter-copy{bottom:105px}.chapter-copy h1{font-size:37px;margin:8px 0}.chapter-desc{font-size:12px}.hero-actions{margin-top:10px}.stage-top{top:11px}.chapter-list button{min-height:30px}.controls button{min-height:30px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.case:hover,.action:hover,.filters button:hover,.textlink:hover,.chapter-list button:hover,.controls button:hover,.case-button:hover span,.tool-list a:hover b{transform:none!important}.journey{height:100svh}.sticky{position:relative}.scene-label{display:none}}
+
+/* Keep the entire first cinematic scene, including its controls, in view. */
+.mast{position:sticky;top:0}
+.sticky{height:calc(100svh - 78px);top:78px}
+.journey{height:calc((100svh - 78px) * 4.2)}
+.chapter-copy{transform:translateY(-51%)}
+@keyframes chapter{from{opacity:.35;transform:translateY(-46%) scale(.984)}to{opacity:1;transform:translateY(-51%) scale(1)}}
+#work,#about,#study,#intro{scroll-margin-top:80px}
+@media(max-width:700px){.sticky{height:calc(100svh - 64px);top:64px}.journey{height:calc((100svh - 64px) * 3.9)}.chapter-copy{transform:none}#work,#about,#study,#intro{scroll-margin-top:65px}}
+@media(prefers-reduced-motion:reduce){.journey{height:calc(100svh - 78px)}.sticky{position:relative;top:0}}
+@media(prefers-reduced-motion:reduce) and (max-width:700px){.journey{height:calc(100svh - 64px)}}

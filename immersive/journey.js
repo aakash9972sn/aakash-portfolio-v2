@@ -22,16 +22,17 @@ function setChapter(n){
  copy.classList.remove('swap');if(!media.matches){void copy.offsetWidth;copy.classList.add('swap')}
 }
 function range(){return Math.max(1,journey.offsetHeight-sticky.offsetHeight)}
-function current(){return clamp((scrollY-journey.offsetTop)/range(),0,1)}
+function startY(){return Math.max(0,journey.offsetTop-document.querySelector(".mast").offsetHeight)}
+function current(){return clamp((scrollY-startY())/range(),0,1)}
 function setProgress(p){progress=clamp(p,0,1);setChapter(Math.round(progress*3));$('#progress').style.width=(25+progress*75)+'%';if(media.matches){visualProgress=progress;draw(0)}}
 function go(n){stopPlay();n=clamp(n,0,3);if(media.matches){setProgress(n/3);return}
- const y=journey.offsetTop+range()*n/3;
+ const y=startY()+range()*n/3;
  window.scrollTo({top:y,behavior:'smooth'});setProgress(n/3);
 }
 function sync(){if(!media.matches)setProgress(current())}
 function stopPlay(){if(!playing)return;playing=false;cancelAnimationFrame(playFrame);play.setAttribute('aria-pressed','false');play.setAttribute('aria-label','Play guided journey');play.innerHTML='<span aria-hidden="true">▷</span> <b>Play</b>'}
 function startPlay(){if(playing){stopPlay();return}if(media.matches)return;playing=true;playFrom=current();if(playFrom>=.99)playFrom=0;playStart=performance.now();play.setAttribute('aria-pressed','true');play.setAttribute('aria-label','Pause guided journey');play.innerHTML='<span aria-hidden="true">Ⅱ</span> <b>Pause</b>';const duration=16500*(1-playFrom);
- const tick=t=>{if(!playing)return;const f=clamp((t-playStart)/Math.max(100,duration),0,1);window.scrollTo({top:journey.offsetTop+range()*lerp(playFrom,1,f),behavior:'instant'});if(f<1)playFrame=requestAnimationFrame(tick);else stopPlay()};playFrame=requestAnimationFrame(tick)
+ const tick=t=>{if(!playing)return;const f=clamp((t-playStart)/Math.max(100,duration),0,1);window.scrollTo({top:startY()+range()*lerp(playFrom,1,f),behavior:'instant'});if(f<1)playFrame=requestAnimationFrame(tick);else stopPlay()};playFrame=requestAnimationFrame(tick)
 }
 buttons.forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.jump))));prev.addEventListener('click',()=>go(chapter-1));next.addEventListener('click',()=>go(chapter+1));enter.addEventListener('click',()=>{if(chapter===3){stopPlay();$('#work').scrollIntoView({behavior:media.matches?'auto':'smooth'})}else go(chapter+1)});play.addEventListener('click',startPlay);
 window.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',()=>{resize();sync()},{passive:true});['wheel','touchstart','pointerdown'].forEach(e=>window.addEventListener(e,ev=>{if(!ev.target.closest?.('#play'))stopPlay()},{passive:true}));window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&e.target!==play)stopPlay()});
@@ -40,12 +41,20 @@ media.addEventListener?.('change',motionChanged);
 const filters=[...document.querySelectorAll('[data-filter]')],cards=[...document.querySelectorAll('[data-category]')];filters.forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.filter;let n=0;cards.forEach(c=>{c.hidden=k!=='all'&&c.dataset.category!==k;if(!c.hidden)n++});filters.forEach(f=>f.setAttribute('aria-pressed',String(f===b)));$('#count').textContent=String(n).padStart(2,'0')+(n===1?' project':' projects')}));
 /* Original 3D projection. Geometry is illustrative, not a device simulation. The
    camera traverses four stations on a single continuous circuit landscape. */
-const ctx=world.getContext('2d'), objs=[], traces=[], nodes=[], rand=(seed)=>{let x=Math.sin(seed*19.13)*43758.5453;return x-Math.floor(x)};
+const ctx=world.getContext('2d'), boxes=[], traces=[], nodes=[], rand=(seed)=>{let x=Math.sin(seed*19.13)*43758.5453;return x-Math.floor(x)};
 const centers=[0,790,1580,2370];
 const palette=['#bdf27b','#b6df86','#f2ba7b','#8be0e2'];
 const V=(x,y,z)=>({x,y,z});
-function face(points,color,stroke,alpha=1){objs.push({points,color,stroke,alpha})}
-function box(x,z,y,w,d,h,top,front,side,edge){const a=V(x-w/2,y,z-d/2),b=V(x+w/2,y,z-d/2),c=V(x+w/2,y,z+d/2),d0=V(x-w/2,y,z+d/2),at=V(a.x,y+h,a.z),bt=V(b.x,y+h,b.z),ct=V(c.x,y+h,c.z),dt=V(d0.x,y+h,d0.z);face([a,b,bt,at],side,edge);face([b,c,ct,bt],front,edge);face([c,d0,dt,ct],front,edge);face([d0,a,at,dt],side,edge);face([at,bt,ct,dt],top,edge)}
+function box(x,z,y,w,d,h,top,front,side,edge){
+ const a=V(x-w/2,y,z-d/2),b=V(x+w/2,y,z-d/2),c=V(x+w/2,y,z+d/2),d0=V(x-w/2,y,z+d/2),at=V(a.x,y+h,a.z),bt=V(b.x,y+h,b.z),ct=V(c.x,y+h,c.z),dt=V(d0.x,y+h,d0.z);
+ boxes.push({x,y,z,topY:y+h,layer:y<=12?0:1,faces:[
+  {points:[a,b,bt,at],color:side,stroke:edge},
+  {points:[b,c,ct,bt],color:front,stroke:edge},
+  {points:[c,d0,dt,ct],color:front,stroke:edge},
+  {points:[d0,a,at,dt],color:side,stroke:edge},
+  {points:[at,bt,ct,dt],color:top,stroke:edge,top:true}
+ ]});
+}
 function line(points,color,width=1,pulse=false,seed=1){traces.push({points,color,width,pulse,seed})}
 for(let k=0;k<centers.length;k++){
  const x=centers[k], a=palette[k];
@@ -81,19 +90,42 @@ stage.addEventListener('pointerleave',()=>{tiltX=0;tiltY=0});
 function draw(t){
  if(!ctx||!width||!height)return;const mobile=width<710, u=visualProgress*3, a=Math.floor(u), f=u-a,cx=lerp(centers[Math.min(3,a)],centers[Math.min(3,a+1)],f);
  const yaw=-.37+Math.sin(u*.7)*.24+tiltX*.2, pitch=.58+Math.cos(u*.9)*.11+tiltY*.1, cos=Math.cos(yaw), sin=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
- const scale=Math.min(width*(mobile?1.34:.74),height*1.05), dist=mobile?760:790, originX=width*(mobile?.51:.73), originY=height*(mobile?.265:.49);
+ const cinematic=Math.sin(f*Math.PI);const scale=Math.min(width*(mobile?1.24:.69),height*1.05)*(1+.12*cinematic), dist=mobile?750:750, originX=width*(mobile?.51:.73), originY=height*(mobile?.265:.49);
  function project(v){const dx=v.x-cx,dz=v.z;const xx=dx*cos-dz*sin, zz=dx*sin+dz*cos, yy=v.y*cp-zz*sp, depth=zz*cp+v.y*sp;const den=dist+depth;if(den<75)return null;const s=scale/den;return{x:originX+xx*s,y:originY-yy*s,depth,s}}
  ctx.clearRect(0,0,width,height);
- const back=ctx.createRadialGradient(originX,originY,0,originX,originY,Math.max(width,height)*.7);back.addColorStop(0,'#345846');back.addColorStop(.34,'#172f29');back.addColorStop(1,'#071113');ctx.fillStyle=back;ctx.fillRect(0,0,width,height);
+ const back=ctx.createRadialGradient(originX,originY,0,originX,originY,Math.max(width,height)*.7);const baseColors=['#3e6250','#3b6241','#624b37','#315b61'],midColors=['#183429','#1b3526','#352a24','#17373a'];
+ back.addColorStop(0,baseColors[chapter]);back.addColorStop(.42,midColors[chapter]);back.addColorStop(1,'#071113');ctx.fillStyle=back;ctx.fillRect(0,0,width,height);
  ctx.save();ctx.globalAlpha=.32;ctx.strokeStyle='#52766c';ctx.lineWidth=.75;
  for(let i=-6;i<=6;i++){let z=i*60;let p=project(V(cx-950,-18,z)),q=project(V(cx+950,-18,z));if(p&&q){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}
  for(let x=Math.floor((cx-1000)/60)*60;x<=cx+1000;x+=60){let p=project(V(x,-18,-350)),q=project(V(x,-18,350));if(p&&q){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}ctx.restore();
- const render=objs.filter(o=>Math.abs(o.points[0].x-cx)<850).map(o=>({...o,p:o.points.map(project)})).filter(o=>o.p.every(Boolean)).sort((a,b)=>b.p.reduce((s,p)=>s+p.depth,0)/b.p.length-a.p.reduce((s,p)=>s+p.depth,0)/a.p.length);
- for(const o of render){ctx.beginPath();o.p.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.globalAlpha=o.alpha;ctx.fillStyle=o.color;ctx.fill();if(o.stroke){ctx.strokeStyle=o.stroke;ctx.lineWidth=.65;ctx.stroke()}}ctx.globalAlpha=1;
- for(const tr of traces){if(Math.abs(tr.points[0].x-cx)>850)continue;let points=tr.points.map(project);if(points.some(p=>!p))continue;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tr.color;ctx.lineWidth=tr.width;ctx.stroke();
- if(tr.pulse&&!media.matches){const phase=((t*.00026+rand(tr.seed))%1)*(points.length-1),i=Math.min(points.length-2,Math.floor(phase)),r=phase-i,p=points[i],q=points[i+1];if(p&&q){const x=lerp(p.x,q.x,r),y=lerp(p.y,q.y,r);ctx.beginPath();ctx.fillStyle=tr.color.slice(0,7);ctx.shadowColor=tr.color.slice(0,7);ctx.shadowBlur=9;ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}}}
+ // Long substrate faces must be painted before foreground components.
+ // A face-depth sort alone lets large slabs incorrectly hide a raised die.
+ function polygon(face,p){
+   ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();
+   ctx.fillStyle=face.color;
+   if(face.top){
+    const minY=Math.min(...p.map(v=>v.y)),maxY=Math.max(...p.map(v=>v.y));
+    if(maxY>minY+.1){const grad=ctx.createLinearGradient(0,minY,0,maxY);grad.addColorStop(0,face.color);grad.addColorStop(1,face.color);ctx.fillStyle=grad}
+   }
+   ctx.fill();if(face.stroke){ctx.strokeStyle=face.stroke;ctx.lineWidth=.8;ctx.stroke()}
+ }
+ function drawBoxes(layer){
+   const list=boxes.filter(o=>o.layer===layer&&Math.abs(o.x-cx)<820).map(o=>({o,center:project(V(o.x,o.y,o.z))})).filter(o=>o.center);
+   list.sort((a,b)=>layer===0?(a.o.y-b.o.y)||(b.center.depth-a.center.depth): (a.o.y-b.o.y)||(b.center.depth-a.center.depth));
+   for(const {o} of list){
+    const sides=o.faces.slice(0,4).map(face=>({face,p:face.points.map(project)})).filter(v=>v.p.every(Boolean)).sort((a,b)=>b.p.reduce((s,p)=>s+p.depth,0)-a.p.reduce((s,p)=>s+p.depth,0));
+    for(const v of sides)polygon(v.face,v.p);
+    const top=o.faces[4], points=top.points.map(project);if(points.every(Boolean))polygon(top,points);
+   }
+ }
+ drawBoxes(0);
+ function paintTraces(elevated){for(const tr of traces){if((tr.points.some(p=>p.y>35))!==elevated)continue;if(Math.abs(tr.points[0].x-cx)>850)continue;let points=tr.points.map(project);if(points.some(p=>!p))continue;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tr.color;ctx.lineWidth=tr.width;ctx.stroke();
+ if(tr.pulse&&!media.matches){const phase=((t*.00026+rand(tr.seed))%1)*(points.length-1),i=Math.min(points.length-2,Math.floor(phase)),r=phase-i,p=points[i],q=points[i+1];if(p&&q){const x=lerp(p.x,q.x,r),y=lerp(p.y,q.y,r);ctx.beginPath();ctx.fillStyle=tr.color.slice(0,7);ctx.shadowColor=tr.color.slice(0,7);ctx.shadowBlur=9;ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}}}}
+ paintTraces(false);drawBoxes(1);paintTraces(true);
  for(const node of nodes){if(Math.abs(node.v.x-cx)>650)continue;const p=project(node.v);if(!p)continue;ctx.beginPath();ctx.fillStyle=node.color;ctx.arc(p.x,p.y,1.9,0,Math.PI*2);ctx.fill()}
  ctx.save();ctx.globalAlpha=.36;for(let i=0;i<55;i++){let x=rand(i*3+12)*width,y=rand(i*7+9)*height;ctx.fillStyle=i%3===0?palette[chapter]:'#b7d4bd';ctx.fillRect(x,y,i%9===0?2:1,i%9===0?2:1)}ctx.restore();
+ const label=project(V(centers[0],58,0));
+ if(label&&Math.abs(centers[0]-cx)<300){ctx.save();ctx.translate(label.x,label.y);ctx.rotate(-.18);ctx.fillStyle='#e3f9cc';ctx.font='700 '+Math.round(clamp(label.s*25,12,22))+'px Arial';ctx.textAlign='center';ctx.shadowBlur=9;ctx.shadowColor='#8ad565';ctx.fillText('AA',0,0);ctx.restore()}
  /* Cinematic lens overlay, intentionally quiet and subordinate to text. */
  ctx.save();ctx.strokeStyle='#c5ead733';ctx.lineWidth=1;const rr=mobile?Math.min(width*.41,height*.2):Math.min(width*.23,height*.34);ctx.beginPath();ctx.arc(originX,originY,rr,0,Math.PI*2);ctx.stroke();ctx.setLineDash([4,8]);ctx.beginPath();ctx.arc(originX,originY,rr+9,0,Math.PI*2);ctx.stroke();ctx.restore();
 }

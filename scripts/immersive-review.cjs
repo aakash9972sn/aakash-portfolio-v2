@@ -17,6 +17,7 @@ const fs=require('node:fs');
    const bounds=await page.evaluate(()=>{const c=document.querySelector('.chapter-copy').getBoundingClientRect(),b=document.querySelector('.stage-bottom').getBoundingClientRect(),s=document.querySelector('.stage').getBoundingClientRect();return {copyBottom:c.bottom,controlsTop:b.top,copyTop:c.top,stageTop:s.top,stageBottom:s.bottom}});
    assert.ok(bounds.copyBottom<=bounds.controlsTop+1,JSON.stringify(bounds));
    assert.ok(bounds.copyTop>=bounds.stageTop,JSON.stringify(bounds));
+   assert.ok(bounds.stageBottom<=h+2,JSON.stringify(bounds));
    const canvas=await page.locator('canvas').evaluate(c=>{const p=c.getContext('2d').getImageData(Math.floor(c.width*.75),Math.floor(c.height*.45),1,1).data;return {w:c.width,h:c.height,alpha:p[3]}});
    assert.ok(canvas.w>0&&canvas.h>0&&canvas.alpha===255,JSON.stringify(canvas));
    await page.screenshot({path:'/tmp/immersive-review/'+w+'-origin.png'});
@@ -35,7 +36,7 @@ const fs=require('node:fs');
    await page.locator('[data-filter=embedded]').click();assert.equal(await page.locator('#count').textContent(),'02 projects');
    assert.equal(await page.locator('[data-category]:not([hidden])').count(),2);
    await page.locator('[data-filter=all]').click();assert.equal(await page.locator('[data-category]:not([hidden])').count(),6);
-   if(w===1280||w===390)await page.screenshot({path:'/tmp/immersive-review/'+w+'-project-gallery.png'});
+   if(w===1280||w===390){await page.waitForTimeout(800);await page.screenshot({path:'/tmp/immersive-review/'+w+'-project-gallery.png'});}
    await page.locator('#about').scrollIntoViewIfNeeded();await page.locator('.portrait img').evaluate(i=>i.decode());assert.ok(await page.locator('.portrait img').evaluate(i=>i.naturalWidth>0));
    assert.ok(await page.locator('a[href*="/aangan/"]').count()===1);assert.ok(await page.locator('a[href*="/test-centre/"]').count()>=2);
    assert.deepEqual(errors,[]);console.log('PASS',w,motion,size,bounds,canvas,'chapter navigation, play/pause, gallery, links, image');
