@@ -590,6 +590,7 @@ function finish() {
     ' skipped with keys · ' + counts.ungraded + ' ungraded' + (counts.linked ? ' · ' + counts.linked + ' dependent on a preceding answer' : '');
   const stats = {};
   renderReviewTools(counts, stats);
+  $('result-kpis').after($('gate-review-tools'));
   $('result-score-number').textContent=String(score);
   $('result-max-number').textContent='out of '+maximum;
   const types=[['correct','Correct',counts.correct],['incorrect','Incorrect',counts.incorrect],['skipped','Skipped',counts.skipped],['ungraded','Excluded / linked',counts.ungraded+counts.linked]];
