@@ -1,0 +1,29 @@
+name: Studio review
+on:
+  push:
+    branches: ['redesign/studio-28-full']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/studio-review/aakash-portfolio-v2
+          cp -r . /tmp/studio-review/aakash-portfolio-v2/
+          python -m http.server 8000 --directory /tmp/studio-review > /tmp/studio-http.log 2>&1 &
+          node scripts/studio-review.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-screenshots
+          path: review-shots/

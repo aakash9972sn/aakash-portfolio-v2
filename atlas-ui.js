@@ -1,0 +1,7 @@
+(()=>{'use strict';const body=document.body;
+if(body.classList.contains('atlas-case')){
+ const main=document.querySelector('main');if(main){const nav=document.createElement('nav');nav.className='atlas-section-index';nav.setAttribute('aria-label','Case study chapters');const sections=[...main.querySelectorAll(':scope > section[id]')];sections.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.querySelector('h2,h1')?.textContent.trim().slice(0,48)||s.id;nav.append(a)});main.before(nav);
+ const line=document.createElement('div');line.className='atlas-read-progress';line.setAttribute('aria-hidden','true');document.body.prepend(line);let scheduled=false;function update(){scheduled=false;const max=document.documentElement.scrollHeight-innerHeight;line.style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,max))+')';let active=sections[0];for(const s of sections)if(s.getBoundingClientRect().top<innerHeight*.32)active=s;nav.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+active?.id))}addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(update)}},{passive:true});update();}}
+const menu=document.querySelector('.atlas-menu');if(menu){document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false});}
+if(body.classList.contains('atlas-aangan')){const sync=()=>body.dataset.prism=location.hash==='#speak'?'gentle':'standard';addEventListener('hashchange',sync);sync();}
+})();
