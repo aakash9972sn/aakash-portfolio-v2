@@ -14,14 +14,15 @@
 <div class="sticky">
   <div class="stage" id="stage" data-scene="0">
     <canvas id="world" aria-hidden="true"></canvas>
+    <div class="cinema-art" aria-hidden="true"><div class="plate p0"></div><div class="plate p1"></div><div class="plate p2"></div><div class="plate p3"></div></div>
     <div class="stage-shade"></div><div class="stage-grid"></div>
-    <div class="stage-top"><span class="live"><i></i> THE SIGNAL ATLAS</span><span class="stage-caption">INTERACTIVE CONCEPT ART / NOT A HARDWARE MEASUREMENT</span></div>
+    <div class="stage-top"><span class="live"><i></i> THE SIGNAL ATLAS</span><span class="stage-caption">ORIGINAL CONCEPT ART / NOT A HARDWARE MEASUREMENT</span></div>
     <div class="chapter-copy">
       <p id="eyebrow" class="eyebrow">01 / 04 · ORIGIN</p><h1 id="chapter-title">From signal<br>to <em>system.</em></h1>
       <p id="chapter-desc" class="chapter-desc">I'm Aakash, an electronics engineering student at DTU. Scroll through the miniature world of silicon, logic and embedded systems.</p>
       <div class="hero-actions"><button class="action primary" id="enter">Enter the journey <span>↓</span></button><a class="action ghost" href="#work">Skip to projects <span>↗</span></a></div>
     </div>
-    <div class="scene-label" aria-hidden="true"><span class="scene-label-name" id="scene-name">Silicon substrate</span><small id="scene-sub">SILICON / CIRCUIT / SYSTEM</small></div>
+    <button id="view-mode" class="view-mode" aria-pressed="false" aria-label="Switch to live 3D model"><span aria-hidden="true">◈</span> <b>3D model</b></button><div class="scene-label" aria-hidden="true"><span class="scene-label-name" id="scene-name">Silicon substrate</span><small id="scene-sub">SILICON / CIRCUIT / SYSTEM</small></div>
     <div class="stage-bottom">
       <div class="chapter-list" role="group" aria-label="Choose a chapter"><button data-jump="0" aria-pressed="true"><span>01</span> Origin</button><button data-jump="1" aria-pressed="false"><span>02</span> Digital</button><button data-jump="2" aria-pressed="false"><span>03</span> Analog</button><button data-jump="3" aria-pressed="false"><span>04</span> Systems</button></div>
       <div class="controls"><button id="prev" aria-label="Previous chapter" disabled>←</button><button id="next" aria-label="Next chapter">→</button><button id="play" aria-pressed="false" aria-label="Play guided journey"><span aria-hidden="true">▷</span> <b>Play</b></button></div>

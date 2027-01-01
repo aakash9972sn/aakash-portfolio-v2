@@ -21,6 +21,9 @@ const fs=require('node:fs');
    const canvas=await page.locator('canvas').evaluate(c=>{const p=c.getContext('2d').getImageData(Math.floor(c.width*.75),Math.floor(c.height*.45),1,1).data;return {w:c.width,h:c.height,alpha:p[3]}});
    assert.ok(canvas.w>0&&canvas.h>0&&canvas.alpha===255,JSON.stringify(canvas));
    await page.screenshot({path:'/tmp/immersive-review/'+w+'-origin.png'});
+   await page.locator('#view-mode').click();assert.equal(await page.locator('#view-mode').getAttribute('aria-pressed'),'true');
+   if(w===1280){await page.waitForTimeout(600);await page.screenshot({path:'/tmp/immersive-review/1280-model.png'})}
+   await page.locator('#view-mode').click();assert.equal(await page.locator('#view-mode').getAttribute('aria-pressed'),'false');
    for(let i=1;i<4;i++){
     await page.locator('[data-jump="'+i+'"]').click();
     await page.waitForTimeout(motion==='reduce'?150:1100);

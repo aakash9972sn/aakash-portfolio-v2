@@ -9,6 +9,8 @@ const chapters=[
 ];
 const stage=$('#stage'), journey=$('.journey'), sticky=$('.sticky'), world=$('#world'), copy=$('.chapter-copy'), prev=$('#prev'), next=$('#next'), play=$('#play'), enter=$('#enter');
 const buttons=[...document.querySelectorAll('[data-jump]')];
+const viewMode=$('#view-mode');
+viewMode.addEventListener('click',()=>{const model=stage.classList.toggle('model-view');viewMode.setAttribute('aria-pressed',String(model));viewMode.setAttribute('aria-label',model?'Switch to cinematic view':'Switch to live 3D model');viewMode.querySelector('b').textContent=model?'Cinema view':'3D model'});
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 let chapter=0,progress=0,visualProgress=0,playing=false,playStart=0,playFrom=0,playFrame=0,visible=true,frame=0,drawTime=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
@@ -24,7 +26,7 @@ function setChapter(n){
 function range(){return Math.max(1,journey.offsetHeight-sticky.offsetHeight)}
 function startY(){return Math.max(0,journey.offsetTop-document.querySelector(".mast").offsetHeight)}
 function current(){return clamp((scrollY-startY())/range(),0,1)}
-function setProgress(p){progress=clamp(p,0,1);setChapter(Math.round(progress*3));$('#progress').style.width=(25+progress*75)+'%';if(media.matches){visualProgress=progress;draw(0)}}
+function setProgress(p){progress=clamp(p,0,1);if(!media.matches){const ff=progress*3-Math.floor(progress*3);stage.style.setProperty('--camera-x',((ff-.5)*5)+'%');stage.style.setProperty('--shot-zoom',String(1.06+.14*Math.sin(ff*Math.PI)))}else{stage.style.removeProperty('--camera-x');stage.style.removeProperty('--shot-zoom')}setChapter(Math.round(progress*3));$('#progress').style.width=(25+progress*75)+'%';if(media.matches){visualProgress=progress;draw(0)}}
 function go(n){stopPlay();n=clamp(n,0,3);if(media.matches){setProgress(n/3);return}
  const y=startY()+range()*n/3;
  window.scrollTo({top:y,behavior:'smooth'});setProgress(n/3);

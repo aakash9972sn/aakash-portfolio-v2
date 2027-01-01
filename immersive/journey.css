@@ -18,3 +18,22 @@
 @media(max-width:700px){.sticky{height:calc(100svh - 64px);top:64px}.journey{height:calc((100svh - 64px) * 3.9)}.chapter-copy{transform:none}#work,#about,#study,#intro{scroll-margin-top:65px}}
 @media(prefers-reduced-motion:reduce){.journey{height:calc(100svh - 78px)}.sticky{position:relative;top:0}}
 @media(prefers-reduced-motion:reduce) and (max-width:700px){.journey{height:calc(100svh - 64px)}}
+
+/* Four original cinematic stills; the live projected world remains behind
+   the image plane and can be revealed directly using the Model control. */
+#world{z-index:-4}
+.cinema-art{position:absolute;z-index:-3;inset:0 0 0 26%;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .48s ease;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 100%)}
+.cinema-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#091416b0,transparent 20%,transparent 82%,#09141665);pointer-events:none}
+.plate{position:absolute;right:-5%;top:50%;width:110%;aspect-ratio:16/9;transform:translate3d(var(--camera-x,0),-50%,0) scale(var(--shot-zoom,1.08));background-image:url("art/cinematic-board.webp");background-size:200% 200%;background-repeat:no-repeat;opacity:0;transition:opacity .7s cubic-bezier(.2,.65,.2,1);filter:saturate(.9) contrast(1.05);will-change:transform,opacity}
+.p0{background-position:0 0}.p1{background-position:100% 0}.p2{background-position:0 100%}.p3{background-position:100% 100%}
+.stage[data-scene="0"] .p0,.stage[data-scene="1"] .p1,.stage[data-scene="2"] .p2,.stage[data-scene="3"] .p3{opacity:.98}
+.stage.model-view .cinema-art{opacity:0}
+.stage:not(.model-view) .stage-shade{background:linear-gradient(90deg,#081416 0%,#081416f5 26%,#081416b5 43%,#08141616 68%,transparent 84%),linear-gradient(0deg,#071113 0%,transparent 25%,transparent 82%,#08141685)}
+.view-mode{position:absolute;top:57px;right:var(--margin);border:1px solid #b5e1cb65;border-radius:32px;background:#10231fbd;color:#e3f3e7;padding:7px 14px;min-height:36px;font-size:12px;display:flex;align-items:center;gap:7px;backdrop-filter:blur(9px);transition:background .2s,transform .2s}
+.view-mode span{color:var(--scene);font-size:16px}.view-mode:hover{transform:translateY(-2px);background:#294a40}.view-mode[aria-pressed=true]{background:var(--scene);color:#14261b}.view-mode[aria-pressed=true] span{color:#14261b}
+.digital-art{background-image:linear-gradient(115deg,#0b221bdd,#0b221b60),url("art/cinematic-board.webp");background-size:100% 100%,200% 200%;background-position:center,100% 0}
+.analog-art{color:#ffe5b1;background-image:linear-gradient(135deg,#291d15d9,#291d1565),url("art/cinematic-board.webp");background-size:100% 100%,200% 200%;background-position:center,0 100%}
+.rfid-art{color:#9ef5e3;background-image:linear-gradient(135deg,#0a2626c9,#0a262660),url("art/cinematic-board.webp");background-size:100% 100%,200% 200%;background-position:center,100% 100%}
+.case-art svg{filter:drop-shadow(0 2px 6px #0005)}
+@media(max-width:700px){.cinema-art{inset:0 -12% 37% -12%;mask-image:linear-gradient(0deg,transparent,#000 20%,#000 100%)}.plate{width:100%;right:0;top:46%;transform:translate3d(var(--camera-x,0),-50%,0) scale(var(--shot-zoom,1.08))}.stage:not(.model-view) .stage-shade{background:linear-gradient(0deg,#081416 8%,#081416f8 35%,#08141662 65%,#08141608 86%)}.view-mode{right:16px;top:57px;padding:5px 10px;min-height:30px;font-size:10px}.view-mode span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.plate{transform:translateY(-50%)!important;transition:none!important}.cinema-art{transition:none!important}.view-mode:hover{transform:none!important}}
